@@ -151,7 +151,37 @@ def test_cli_reports_an_upgrade_and_exits_1(make_client, tmp_path, capsys):
     code = cli.main(["rankings", "--system", "atp", "-o", str(tmp_path / "r.csv")], client=client)
     assert code == 1
     err = capsys.readouterr().err
-    assert "refused" in err and "PRO" in err
+    # The body names no plan, so the message names none either.
+    assert "refused" in err and "upgrade_required: this endpoint needs a higher plan." in err
+    assert "https://livetennisapi.com/#pricing" in err
+    assert "PRO" not in err and "ULTRA" not in err
+
+
+@pytest.mark.parametrize("value", ["ultra", "ULTRA", " Ultra "])
+def test_cli_names_the_plan_the_api_names(make_client, tmp_path, capsys, value):
+    body = {"error": "upgrade_required", "upgrade_tier": value}
+    client = make_client({"/rankings": lambda r: httpx.Response(403, json=body)})
+    code = cli.main(["rankings", "--system", "atp", "-o", str(tmp_path / "r.csv")], client=client)
+    assert code == 1
+    err = capsys.readouterr().err
+    assert "upgrade_required: this endpoint needs the ULTRA plan. See https://livetennisapi.com/#pricing" in err
+    # Client releases before 1.8.2 map /rankings to PRO in their path table.
+    assert "PRO" not in err
+
+
+@pytest.mark.parametrize("value", ["platinum", "", 3, None])
+def test_cli_ignores_an_unknown_plan(make_client, tmp_path, capsys, value):
+    body = {"error": "upgrade_required", "upgrade_tier": value}
+    client = make_client({"/rankings": lambda r: httpx.Response(403, json=body)})
+    code = cli.main(["rankings", "--system", "atp", "-o", str(tmp_path / "r.csv")], client=client)
+    assert code == 1
+    assert "needs a higher plan." in capsys.readouterr().err
+
+
+def test_rankings_dataset_is_ultra():
+    from livetennisapi_export.datasets import DATASETS
+
+    assert DATASETS["rankings"].tier == "ULTRA"
 
 
 def test_cli_without_a_key_exits_2(monkeypatch, tmp_path, capsys):
