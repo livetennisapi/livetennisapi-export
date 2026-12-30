@@ -76,10 +76,12 @@ livetennisapi-export tournaments --tour challenger -o challenger-events.csv
 | `fixtures` | `GET /fixtures` | FREE |
 | `players` | `GET /players?search=` | FREE |
 | `player` | `GET /players/{playerId}` | FREE |
-| `rankings` | `GET /rankings` (one system, rank order) | PRO. `--system elo` needs ULTRA |
+| `rankings` | `GET /rankings` (one system, rank order) | ULTRA¹ |
 | `tournaments` | `GET /tournaments` | FREE |
 
-The plans come from the [OpenAPI spec](https://github.com/livetennisapi/openapi). If your plan does not cover a request, the API answers 403. The command then prints the plan it needs and exits with status 1. [Pricing](https://livetennisapi.com/pricing) has the plans.
+¹ ULTRA since 30 December 2026. A Pro subscription that was active when the change took effect keeps it while it runs.
+
+The plans come from the [OpenAPI spec](https://github.com/livetennisapi/openapi). If your plan does not cover a request, the API answers 403 and names the plan it needs. The command prints that plan and exits with status 1. [Pricing](https://livetennisapi.com/pricing) has the plans.
 
 The command pages through every result with the API's maximum page size of 200. It stops when `meta.has_more` is false. `--max-rows N` stops sooner. Each page is one request against your quota, so `--max-rows` is worth using on large listings.
 

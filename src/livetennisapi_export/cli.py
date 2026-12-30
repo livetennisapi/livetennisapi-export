@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from livetennisapi import LiveTennisAPI
-from livetennisapi.errors import APIStatusError, LiveTennisAPIError
+from livetennisapi.errors import APIStatusError, LiveTennisAPIError, UpgradeRequired
 
 from . import __version__, export
 from .datasets import DATASETS, MAX_PAGE_SIZE
@@ -31,6 +31,33 @@ STATUSES = ("live", "upcoming", "completed", "cancelled")
 RANKING_SYSTEMS = ("atp", "wta", "itf_jt", "itf_mt", "itf_wt", "elo", "atp_doubles", "wta_doubles")
 RANKING_TOURS = ("atp", "wta")
 SURFACES = ("overall", "hard", "clay", "grass")
+
+#: The plans a 403 body may name in ``upgrade_tier``.
+PLANS = ("FREE", "BASIC", "PRO", "ULTRA")
+PRICING_URL = "https://livetennisapi.com/#pricing"
+
+
+def named_plan(body: Any) -> str | None:
+    """The plan a 403 body names in ``upgrade_tier``, upper-cased.
+
+    Read from the API's answer here, never from the client's ``required_tier``.
+    Older client releases fill that field from a path table that can be out of
+    date.
+    """
+    if not isinstance(body, dict):
+        return None
+    value = body.get("upgrade_tier")
+    if not isinstance(value, str):
+        return None
+    plan = value.strip().upper()
+    return plan if plan in PLANS else None
+
+
+def upgrade_message(exc: UpgradeRequired) -> str:
+    """Name the plan only when the API named it."""
+    plan = named_plan(exc.body)
+    needs = f"the {plan} plan" if plan else "a higher plan"
+    return f"upgrade_required: this endpoint needs {needs}. See {PRICING_URL}"
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -131,6 +158,9 @@ def main(argv: Sequence[str] | None = None, *, client: LiveTennisAPI | None = No
             page_size=args.page_size,
             **_params(args),
         )
+    except UpgradeRequired as exc:
+        print(f"livetennisapi-export: the API refused the request: {upgrade_message(exc)}", file=sys.stderr)
+        return 1
     except APIStatusError as exc:
         print(f"livetennisapi-export: the API refused the request: {exc}", file=sys.stderr)
         return 1

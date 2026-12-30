@@ -69,7 +69,7 @@ DATASETS: dict[str, Dataset] = {
             path="/rankings",
             method="list_rankings",
             params=("system", "as_of", "tour", "surface", "min_matches", "activity_weeks"),
-            tier="PRO (system=elo needs ULTRA)",
+            tier="ULTRA",
             summary="One ranking table in rank order (listing mode)",
         ),
         Dataset(

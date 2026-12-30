@@ -21,7 +21,7 @@ from livetennisapi import LiveTennisAPI
 from .datasets import DATASETS, MAX_PAGE_SIZE, Dataset, iter_rows
 from .writers import FORMATS, flatten, infer_format, to_dataframe, write
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "DATASETS",
