@@ -96,8 +96,10 @@ def test_cli_choices_match_spec(spec):
     assert _enum(spec, "/fixtures", "tour") == cli.TOURS
     assert _enum(spec, "/rankings", "tour") == cli.RANKING_TOURS
     assert _enum(spec, "/rankings", "surface") == cli.SURFACES
-    # utr is left out on purpose: the spec says it has no listing.
-    assert set(cli.RANKING_SYSTEMS) == set(_enum(spec, "/rankings", "system")) - {"utr"}
+    # utr and elo_live are left out on purpose: the spec says neither has a
+    # listing. elo_live is per-player only (spec 1.13.109), and this dataset
+    # is the listing mode.
+    assert set(cli.RANKING_SYSTEMS) == set(_enum(spec, "/rankings", "system")) - {"utr", "elo_live"}
 
 
 def test_parameters_sent_exist_in_spec(spec):
